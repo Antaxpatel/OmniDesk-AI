@@ -1,0 +1,41 @@
+# Environment & Secrets
+dot.env
+.env
+.env.*
+!.env.example
+!dot.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Logs & Temp
+*.log
+*.log*
+audit_log.json
+memory.json
+
+# Generated/Build
+*.png
+.vite/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Media
+uploads/
+temp_*
+

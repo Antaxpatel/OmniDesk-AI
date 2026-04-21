@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OmniDesk AI | Remote Desktop Console</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Local Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Socket.IO -->
+    <!-- Socket.IO & Graph Library -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="branding">
+            <span class="brand-name">EXECUTIVE OS</span>
+            <span class="brand-status">CEO OPERATIONS SYSTEM</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <div id="signal-deck" class="signal-indicator">
+                <div class="pulse"></div>
+                <span id="signal-text">NO LINK</span>
+            </div>
+            <div style="font-size: 0.6rem; opacity: 0.3; display: flex; flex-direction: column; align-items: flex-end;">
+                <span>ST_ID: <span id="sid-label">----</span></span>
+                <span id="wall-time">00:00:00</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Stream Viewport -->
+        <section class="stream-container">
+            <img id="desktop-stream" src="" alt="Remote Desktop Feed">
+            
+            <div class="stream-overlay">
+                <div id="live-tag" class="badge badge-live" style="display: none;">
+                    <i class="fas fa-satellite"></i> LIVE LINK
+                </div>
+                <div id="ai-tag" class="badge badge-active" style="display: none;">
+                    <i class="fas fa-shield-halved"></i> EXECUTIVE ACTIVE
+                </div>
+                <div id="priority-tag" class="badge badge-priority" style="display: none;"></div>
+                <div id="risk-tag" class="badge badge-risk" style="display: none;"></div>
+            </div>
+
+            <div id="no-signal-mask" style="position: absolute; text-align: center; color: var(--text-muted);">
+                <i class="fas fa-link-slash" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                <div style="font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;">ESTABLISHING UPLINK...</div>
+            </div>
+        </section>
+
+        <!-- Sidebar / Console -->
+        <aside class="control-sidebar">
+            <div class="scroll-area">
+                <!-- Model Deck -->
+                <select id="model-picker" class="model-pick">
+                    <option value="">AUTO-STRATEGY</option>
+                </select>
+
+                <!-- Quick Actions Grid -->
+                <div class="action-grid">
+                    <div class="action-card" onclick="setCommand('Create a 3-slide PPT about GPT-4 features')">
+                        <i class="fas fa-file-powerpoint"></i>
+                        <span>New PPT</span>
+                    </div>
+                    <div class="action-card" onclick="setCommand('Check my Gmail for latest updates and summarize')">
+                        <i class="fas fa-envelope"></i>
+                        <span>Read Mail</span>
+                    </div>
+                    <div class="action-card" onclick="setCommand('Search for the current weather in Tokyo')">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <span>Web Search</span>
+                    </div>
+                    <div class="action-card" onclick="setCommand('Open Notepad and record the summary of last month performance')">
+                        <i class="fas fa-note-sticky"></i>
+                        <span>Memo</span>
+                    </div>
+                </div>
+
+                <!-- Command Input Area -->
+                <div class="command-unit">
+                    <!-- Quick Actions for CEO Secretary -->
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="quickCommand('check_email_inbox')">
+                            <i class="fas fa-envelope"></i> Check Email
+                        </button>
+                        <button class="quick-btn" onclick="quickCommand('schedule_meeting')">
+                            <i class="fas fa-calendar"></i> Schedule Meeting
+                        </button>
+                        <button class="quick-btn" onclick="quickCommand('research_topic')">
+                            <i class="fas fa-search"></i> Research
+                        </button>
+                        <button class="quick-btn" onclick="quickCommand('prioritize_tasks')">
+                            <i class="fas fa-list-check"></i> Prioritize Tasks
+                        </button>
+                        <button class="quick-btn" onclick="quickCommand('create_executive_summary')">
+                            <i class="fas fa-file-alt"></i> Executive Summary
+                        </button>
+                        <button class="quick-btn" onclick="quickCommand('book_travel')">
+                            <i class="fas fa-plane"></i> Book Travel
+                        </button>
+                    </div>
+                    
+                    <textarea id="task-input" placeholder="Executive directive... (e.g. 'Prepare Q3 strategy briefing' or 'Draft response to board inquiry')"></textarea>
+                    
+                    <div id="attachment-list" class="attach-preview"></div>
+
+                    <div class="input-footer">
+                        <div style="display: flex; gap: 0.3rem;">
+                            <label for="file-attach" class="attach-btn">
+                                <i class="fas fa-paperclip"></i>
+                            </label>
+                            <input type="file" id="file-attach" multiple style="display: none;" onchange="handleFiles(this.files)">
+                            
+                            <button id="abort-btn" style="background: transparent; border: none; color: var(--status-off); cursor: pointer; font-size: 0.75rem; font-weight: 700;">
+                                <i class="fas fa-times-circle"></i> ABORT
+                            </button>
+                        </div>
+                        
+                        <button id="start-mission-btn" class="main-start-btn">EXECUTE</button>
+                    </div>
+                </div>
+
+                <!-- View Toggle & Step-by-Step Operations (Timeline) -->
+                <div class="view-header">
+                    <h3 class="section-title">MISSION STREAM</h3>
+                    <div class="view-toggle">
+                        <button id="show-timeline" class="toggle-btn active" title="Timeline View"><i class="fas fa-list-ul"></i></button>
+                        <button id="show-graph" class="toggle-btn" title="Strategic Graph View"><i class="fas fa-project-diagram"></i></button>
+                    </div>
+                </div>
+
+                <div id="ops-log" class="ops-timeline">
+                    <!-- Logs will be injected here -->
+                    <div style="text-align: center; opacity: 0.2; padding: 2rem 0;">
+                        <i class="fas fa-terminal" style="font-size: 1.5rem; margin-bottom: 0.5rem;"></i>
+                        <p style="font-size: 0.6rem; text-transform: uppercase;">Awaiting Command Sequence</p>
+                    </div>
+                <!-- Strategic Intelligence Graph Container -->
+                <div id="graph-view" class="graph-container" style="display: none;">
+                    <div id="sig-network" style="width: 100%; height: 100%;"></div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Executive Approval Overlay -->
+    <div id="approval-mask" class="modal-mask" style="display: none;">
+        <div class="modal-box">
+            <h2 class="modal-title">
+                <i class="fas fa-shield-check"></i> APPROVAL REQUIRED
+            </h2>
+            <div id="approval-summary" class="modal-summary">
+                The agent is requesting permission to execute a high-risk operation.
+            </div>
+            <p id="approval-desc" class="modal-desc"></p>
+            
+            <div class="modal-actions">
+                <button id="approval-deny" class="btn-deny">DENY ACTION</button>
+                <button id="approval-grant" class="btn-grant">GRANT APPROVAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Interaction Overlay -->
+    <div id="prompt-mask" class="modal-mask" style="display: none;">
+        <div class="modal-box">
+            <h2 class="modal-title">
+                <i class="fas fa-user-check"></i> INPUT REQUIRED
+            </h2>
+            <p id="prompt-desc" class="modal-desc"></p>
+            
+            <input type="text" id="prompt-input" class="modal-input" placeholder="Enter response...">
+            
+            <button id="prompt-submit" class="btn-grant">TRANSMIT</button>
+        </div>
+    </div>
+
+    <div id="success-toast" class="success-toast">
+        <i class="fas fa-check-double"></i> MISSION ACCOMPLISHED
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
